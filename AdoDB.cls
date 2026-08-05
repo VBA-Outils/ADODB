@@ -37,7 +37,7 @@ Attribute VB_Exposed = False
 ' (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
 ' LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
 ' ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-' (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+' (INCLUDING NEGligneCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ' SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ '
 
@@ -257,7 +257,7 @@ Property Let EncodageTxt(Encodage As String)
 
     Select Case True
         ' L'encodage doit être renseigné
-        Case Trim(Encodage) = ""
+        Case Trim$(Encodage) = ""
             Err.Raise -120, "AdoDB.EncodageTxt", "L'encodage n'est pas renseigné."
         ' L'encodage n'est pas nécessaire pour lire un fichier binaire
         Case pTypeFichier = AD_TYPE_BINARY
@@ -329,7 +329,7 @@ End Property
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let NomFichier(NomFichier As String)
 
-    If Trim(NomFichier) = "" Then
+    If Trim$(NomFichier) = "" Then
         Err.Raise -150, "AdoDB.Nomfichier", "Le nom du fichier doit être renseigné."
     Else
         ' Convertir les noms de fichier sous forme d'URL au format Lecteur:\Répertoire\NomFichier.extension
@@ -350,7 +350,7 @@ End Property
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let TitreBoiteDeDialogue(Titre As String)
 
-    If Trim(Titre) = "" Then
+    If Trim$(Titre) = "" Then
         Err.Raise -160, "AdoDB.TitreBoiteDeDialogue", "Le titre de la boîte de dialogue doit être renseigné."
     Else
         pTitreBoiteDialogue = Titre
@@ -366,7 +366,7 @@ End Property
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let LibelleFiltre(LibelleFiltre As String)
 
-    If Trim(LibelleFiltre) = "" Then
+    If Trim$(LibelleFiltre) = "" Then
         Err.Raise -170, "AdoDB.LibelleFiltre", "Le libellé du filtre doit être renseigné."
     Else
         pLibelleFiltre = LibelleFiltre
@@ -386,7 +386,7 @@ End Property
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let ExtensionFiltre(ExtensionFiltre As String)
 
-    If Trim(ExtensionFiltre) = "" Then
+    If Trim$(ExtensionFiltre) = "" Then
         Err.Raise -180, "AdoDB.ExtensionFiltre", "Les extensions doivent être renseignées."
     Else
         pExtensionFiltre = ExtensionFiltre
@@ -406,7 +406,7 @@ End Property
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let NomInitialFichier(NomInitialFichier As String)
 
-    If Trim(NomInitialFichier) = "" Then
+    If Trim$(NomInitialFichier) = "" Then
         Err.Raise -190, "AdoDB.NomInitialFichier", "Le nom initial du fichier n'est pas renseigné."
     Else
         pNomInitialFichier = NomInitialFichier
@@ -426,7 +426,7 @@ End Property
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let Repertoire(Repertoire As String)
     
-    If Trim(Repertoire) = "" Then
+    If Trim$(Repertoire) = "" Then
         Err.Raise -200, "AdoDB.Repertoire", "Le répertoire n'est pas renseigné."
     Else
         pRepertoire = Repertoire
@@ -528,7 +528,7 @@ Public Sub Ouvrir()
             Err.Raise -222, "AdoDB.Ouvrir", "Le type d'accès n'est pas défini."
         Case pModeAcces = AD_MODE_READ
             ' Si le nom de fichier n'est pas renseigné
-            If Trim(pNomFichier) = "" Then
+            If Trim$(pNomFichier) = "" Then
                 Err.Raise -223, "AdoDB.Ouvrir", "Le nom du fichier n'est pas défini."
             End If
             ' Vérifier que le fichier existe si l'accès est en lecture
@@ -621,13 +621,13 @@ Public Function LireEnregistrement() As String
 End Function
 
 '-------------------------------------------------------------------------------------------------------------------------
-' Méthode   : FinFichier
+' Propriété : FinFichier
 ' Rôle      : fin du fichier atteinte
 ' Paramètre : N/A
 ' Résultat  : Vrai si la fin du fichier est atteinte sinon Faux
 ' Erreurs   : -250 Fichier non ouvert
 '-------------------------------------------------------------------------------------------------------------------------
-Public Function FinFichier() As Boolean
+Property Get FinFichier() As Boolean
     
     ' Accès impossible à un fichier non ouvert
     If pStatutFichier <> OPENED_FILE Then
@@ -636,7 +636,7 @@ Public Function FinFichier() As Boolean
     
     FinFichier = pFichierADODB.EOS
 
-End Function
+End Property
 
 '-------------------------------------------------------------------------------------------------------------------------
 ' Méthode   : Position
@@ -751,7 +751,7 @@ Public Sub EnregistrerSous()
         Case pStatutFichier <> OPENED_FILE
             ' Accès impossible à un fichier non ouvert
             Err.Raise -290, "AdoDB.EnregistrerSous", "Le fichier n'a pas été ouvert."
-        Case Trim(pNomFichier) = ""
+        Case Trim$(pNomFichier) = ""
             Err.Raise -291, "AdoDB.EnregistrerSous", "Le nom du fichier n'est pas défini."
         Case pTypeFichier = NON_DEFINI
             Err.Raise -292, "AdoDB.EnregistrerSous", "Le type de fichier n'est pas défini."
@@ -923,7 +923,7 @@ Public Function EstFichierVolumineux(Optional NomFichier As String) As Boolean
     Dim NomFichierLocal As String
     
     Select Case True
-        Case Trim(NomFichier) <> ""
+        Case Trim$(NomFichier) <> ""
             NomFichierLocal = NomFichier
         Case pNomFichier <> ""
             NomFichierLocal = pNomFichier
@@ -954,7 +954,7 @@ Public Function LongueurFichier(Optional NomFichier As String) As Double
     Dim oFileSystem As Object, oFichier As Object
     
     Select Case True
-        Case Trim(NomFichier) <> ""
+        Case Trim$(NomFichier) <> ""
             NomFichierLocal = NomFichier
         Case pNomFichier <> ""
             NomFichierLocal = pNomFichier
@@ -1008,7 +1008,7 @@ Public Function RepertoireExiste(Optional Repertoire As String) As Boolean
     Dim NomRepertoire As String
     
     Select Case True
-        Case Trim(Repertoire) <> ""
+        Case Trim$(Repertoire) <> ""
             NomRepertoire = Repertoire
         Case pRepertoire <> ""
             NomRepertoire = pRepertoire
@@ -1021,7 +1021,7 @@ Public Function RepertoireExiste(Optional Repertoire As String) As Boolean
 End Function
 
 '-------------------------------------------------------------------------------------------------------------------------
-' Méthode   : ConvertirUrlSharePoint
+' Fonction  : ConvertirUrlSharePoint
 ' Rôle      : Convertit un nom de chemin défini par une URL OneDrive ou SharePoint vers un nom de chemin Windows
 ' Paramètre : Chemin (string)
 ' Étapes    :
@@ -1036,7 +1036,8 @@ Private Function ConvertirUrlSharePoint(Chemin As String) As String
     Dim sListeDossiers() As String, iNbDossiers As Integer, lPosDoc As Long, Repertoire As String
     
     ' Si le chemin du fichier commence par http
-    If LCase$(Left(Chemin, 4)) = "http" Then
+    If StrComp(Left(Chemin, 4), "http", vbTextCompare) = 0 Then
+        Chemin = LCase$(Chemin)
         Select Case True
         ' Espace personnel sur SharePoint (i.e. OneDrive Commercial)
         Case Chemin Like "https://*-my.sharepoint.com/personal/*"
@@ -1085,7 +1086,7 @@ Public Function Extension() As String
 End Function
 
 '-------------------------------------------------------------------------------------------------------------------------
-' Méthode   : Class_Initialize
+' Procédure : Class_Initialize
 ' Rôle      : Création des objets ADODB.Stream et le dictionnaire des encodages.
 ' Paramètre : N/A
 ' Étapes    :
@@ -1133,7 +1134,7 @@ Private Sub Class_Initialize()
 End Sub
 
 '-------------------------------------------------------------------------------------------------------------------------
-' Méthode   : Class_Terminate
+' Procédure : Class_Terminate
 ' Rôle      : Libère proprement les objets internes.
 '-------------------------------------------------------------------------------------------------------------------------
 Private Sub Class_Terminate()
