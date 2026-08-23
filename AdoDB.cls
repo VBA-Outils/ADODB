@@ -54,33 +54,33 @@ Attribute VB_Exposed = False
 
 '-------------------------------------------------------------------------------------------------------------------------
 ' Propriétés :
-' +--------------------------------+--------------------+----------------------------------------------------------+
-' | Nom                            | Type               | Description                                              |
-' +--------------------------------+--------------------+----------------------------------------------------------+
-' | TypeFichier                    | StreamTypeEnum     | Type du fichier (texte ou binaire)                       |
-' | Encodage                       | CharsetEnum        | Encodage du fichier                                      |
-' | EncodageTxt                    | String             | Encodage libre (UTF-8, ASCII…)                           |
-' | SeparateurLigne                | LineSeparatorsEnum | Séparateur de lignes d'un fichier texte                  |
-' | ModeAcces                      | ConnectModeEnum    | Accès au fichier (lecture, écriture, MAJ)                |
-' | NomFichier                     | String             | Chemin complet du fichier                                |
-' | TitreBoiteDeDialogue           | String             | Titre des boîtes de dialogue                             |
-' | LibelleFiltre                  | String             | Libellé du filtre                                        |
-' | ExtensionFiltre                | String             | Filtre des extensions de fichier utilisé dans une boîte  |
-' |                                |                    | de dialogue                                              |
-' | NomInitialFichier              | String             | Nom proposé dans Enregistrer sous                        |
-' | Repertoire                     | String             | Répertoire sélectionné                                   |
-' | Filtre                         | FilterIndexEnum    | Filtre Excel (xlsx, csv, txt…)                           |
-' | Fichier                        | ADODB.Stream       | Permet d’utiliser un Stream externe                      |
-' | NbreEnregLus                   | Long               | Nombre d’enregistrements lus                             |
-' | NbreEnregEcrits                | Long               | Nombre d’enregistrements écrits                          |
-' | NbreOctectsLus                 | Long               | Octets lus                                               |
-' | NbreOctectsEcrits              | Long               | Octets écrits                                            |
-' +--------------------------------+--------------------+----------------------------------------------------------+
+' +--------------------------------+--------------------+----------------------------------------------------------------+
+' | Nom                            | Type               | Description                                                    |
+' +--------------------------------+--------------------+----------------------------------------------------------------+
+' | TypeFichier                    | StreamTypeEnum     | Type du fichier (texte ou binaire)                             |
+' | Encodage                       | CharsetEnum        | Encodage du fichier                                            |
+' | EncodageTxt                    | String             | Encodage libre (UTF-8, ASCII…)                                 |
+' | SeparateurLigne                | LineSeparatorsEnum | Séparateur de lignes d'un fichier texte                        |
+' | ModeAcces                      | ConnectModeEnum    | Accès au fichier (lecture, écriture, MAJ)                      |
+' | NomFichier                     | String             | Chemin complet du fichier                                      |
+' | TitreBoiteDeDialogue           | String             | Titre des boîtes de dialogue                                   |
+' | LibelleFiltre                  | String             | Libellé du filtre                                              |
+' | ExtensionFiltre                | String             | Filtre des extensions de fichier utilisé dans une boîte        |
+' |                                |                    | de dialogue                                                    |
+' | NomInitialFichier              | String             | Nom proposé dans Enregistrer sous                              |
+' | Repertoire                     | String             | Répertoire sélectionné                                         |
+' | Filtre                         | FilterIndexSaveAsEnum    | Filtre Excel (xlsx, csv, txt…)                                 |
+' | Fichier                        | ADODB.Stream       | Permet d’utiliser un Stream externe                            |
+' | NbreEnregLus                   | Long               | Nombre d’enregistrements lus                                   |
+' | NbreEnregEcrits                | Long               | Nombre d’enregistrements écrits                                |
+' | NbreOctectsLus                 | Long               | Octets lus                                                     |
+' | NbreOctectsEcrits              | Long               | Octets écrits                                                  |
+' +--------------------------------+--------------------+----------------------------------------------------------------+
 '
 ' Méthodes :
-' +--------------------------------+-------------------------------------------------------------------------------+
+' +--------------------------------+-------------------------------------------------------------------------------------+
 ' | Nom                            | Description                                                                   |
-' +--------------------------------+-------------------------------------------------------------------------------+
+' +--------------------------------+-------------------------------------------------------------------------------------+
 ' | Ouvrir                         | Ouvre un fichier via ADODB.Stream                                             |
 ' | Lire                           | Lit n caractères                                                              |
 ' | LireEnregistrement             | Lit jusqu’au prochain séparateur                                              |
@@ -98,7 +98,7 @@ Attribute VB_Exposed = False
 ' | RepertoireExiste               | Vérifie l’existence d'un répertoire                                           |
 ' | LongueurFichier                | Retourne la taille d'un fichier                                               |
 ' | Extension                      | Retourner l'extension du fichier (en minuscules)                              |
-' +--------------------------------+-------------------------------------------------------------------------------+
+' +--------------------------------+-------------------------------------------------------------------------------------+
 '
 
 Option Explicit
@@ -149,7 +149,7 @@ Private pNomInitialFichier As String
 ' Répertoire sélectionné via la boite de dialogue
 Private pRepertoire As String
 ' Filtre pour la boîte à dialogue d'enregsitrement sous
-Private pIndexFiltre As FilterIndexEnum
+Private pIndexFiltre As FilterIndexSaveAsEnum
 
 '-------------------------------------------------------------------------------------------------------------------------
 ' Gestion des fichiers
@@ -441,10 +441,10 @@ End Property
 '-------------------------------------------------------------------------------------------------------------------------
 ' Propriété : Filtre
 ' Rôle      : Filtre à appliquer lors de la sélection des fichiers à enregistrer sous
-' Paramètre : IndexFiltre (FilterIndexEnum)
+' Paramètre : IndexFiltre (FilterIndexSaveAsEnum)
 ' Erreurs   : -210 Index invalide
 '-------------------------------------------------------------------------------------------------------------------------
-Property Let Filtre(IndexFiltre As FilterIndexEnum)
+Property Let Filtre(IndexFiltre As FilterIndexSaveAsEnum)
 
     If IndexFiltre < 0 Or IndexFiltre > 29 Then
         Err.Raise -210, "AdoDB.Filtre", "Le filtre " & IndexFiltre & " est invalide."
@@ -454,7 +454,7 @@ Property Let Filtre(IndexFiltre As FilterIndexEnum)
     
 End Property
 
-Property Get Filtre() As FilterIndexEnum
+Property Get Filtre() As FilterIndexSaveAsEnum
     Filtre = pIndexFiltre
 End Property
 
@@ -769,7 +769,7 @@ Public Sub EnregistrerSous()
                     ' Ignorer les caractères du BOM
                     .Position = 3
                     ' Copier le contenu du flux dans le nouveau flux
-                    .CopyTO oFichierUtf8
+                    .CopyTo oFichierUtf8
                     .Flush
                 End With
                 With oFichierUtf8
@@ -852,17 +852,8 @@ Public Sub SelectionnerFichier()
             .InitialFileName = pNomInitialFichier
         End If
         .InitialView = msoFileDialogViewDetails
-        ' Si filtre ou extension non renseigné
         If pIndexFiltre <> NON_DEFINI Then
             .FilterIndex = pIndexFiltre
-        Else
-            If pLibelleFiltre = "" Or pExtensionFiltre = "" Then
-                ' Tous les fichiers par défaut
-                .FilterIndex = 1
-            Else
-                .Filters.Add pLibelleFiltre, pExtensionFiltre, 1
-                .FilterIndex = 0
-            End If
         End If
         ' Titre par défaut si non renseigné
         If pTitreBoiteDialogue = "" Then
