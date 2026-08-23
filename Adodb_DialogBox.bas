@@ -58,11 +58,11 @@ End Enum
 ' Rôle      : Ouvrir une boite de dialogue Excel afin de sélectionner des fichiers / répertoires
 ' Paramètre : TypeBoiteDialogue (TypeBoiteDialogueEnum) -> Type de boite de dialogue à afficher
 '             NomFichier (String) -> Répertoire et nom du fichier à pré-sélectionner
-'             SaveAsFileFilter (FilterIndexSaveAsEnum) -> Numéro du filtre Excel pour enregistrer sous
+'             FileDialogSaveAsFilter (SaveAsFilterIndexEnum) -> Numéro du filtre Excel pour enregistrer sous
 '             FileFilter (String) -> Filtre à appliquer aux fichiers
 ' Résultat  : Nom du fichier sélectionné retourné
 '-------------------------------------------------------------------------------------------------------------------------
-Public Function OuvrirBoiteDialogueFichier(TypeBoiteDialogue As TypeBoiteDialogueEnum, Chemin As String, Optional SaveAsFileFilter As FilterIndexSaveAsEnum, Optional OpenFileFilter As FilterIndexOpenEnum, Optional FileFilter As String) As String
+Public Function OuvrirBoiteDialogueFichier(TypeBoiteDialogue As TypeBoiteDialogueEnum, Chemin As String, Optional FileDialogSaveAsFilter As SaveAsFilterIndexEnum, Optional FileDialogOpenFilter As OpenFilterIndexEnum, Optional FileFilter As String) As String
 
     Dim FichierAdodb As ADODB, Fichier As Variant
     
@@ -72,7 +72,7 @@ Public Function OuvrirBoiteDialogueFichier(TypeBoiteDialogue As TypeBoiteDialogu
             Set FichierAdodb = New ADODB
             With FichierAdodb
                 .NomInitialFichier = Chemin
-                .Filtre = OpenFileFilter
+                .FileDialogOpenFilter = FileDialogOpenFilter
                 .TitreBoiteDeDialogue = "Sélectionner le nom du fichier"
                 .SelectionnerFichier
                 OuvrirBoiteDialogueFichier = .NomFichier
@@ -83,7 +83,7 @@ Public Function OuvrirBoiteDialogueFichier(TypeBoiteDialogue As TypeBoiteDialogu
             Set FichierAdodb = New ADODB
             With FichierAdodb
                 .NomInitialFichier = Chemin
-                .Filtre = SaveAsFileFilter
+                .FileDialogSaveAsFilter = FileDialogSaveAsFilter
                 .TitreBoiteDeDialogue = "Sélectionner le nom du fichier"
                 .SelectionnerFichierEnregistrerSous
                 OuvrirBoiteDialogueFichier = .NomFichier

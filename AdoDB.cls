@@ -69,35 +69,37 @@ Attribute VB_Exposed = False
 ' |                                |                    | de dialogue                                                    |
 ' | NomInitialFichier              | String             | Nom proposé dans Enregistrer sous                              |
 ' | Repertoire                     | String             | Répertoire sélectionné                                         |
-' | Filtre                         | FilterIndexSaveAsEnum    | Filtre Excel (xlsx, csv, txt…)                                 |
 ' | Fichier                        | ADODB.Stream       | Permet d’utiliser un Stream externe                            |
 ' | NbreEnregLus                   | Long               | Nombre d’enregistrements lus                                   |
 ' | NbreEnregEcrits                | Long               | Nombre d’enregistrements écrits                                |
 ' | NbreOctectsLus                 | Long               | Octets lus                                                     |
 ' | NbreOctectsEcrits              | Long               | Octets écrits                                                  |
-' +--------------------------------+--------------------+----------------------------------------------------------------+
+' +--------------------------------+--------------------+--+-------------------------------------------------------------+
+' | FileDialogSaveAsFilter         | SaveAsFilterIndexEnum | Filtre Excel pour enregistrer sous                          |
+' | FileDialogOpenFilter           | OpenFilterIndexEnum   | Filtre Excel (xlsx, csv, txt…)                              |
+' +--------------------------------+-----------------------+-------------------------------------------------------------+
 '
 ' Méthodes :
 ' +--------------------------------+-------------------------------------------------------------------------------------+
-' | Nom                            | Description                                                                   |
+' | Nom                            | Description                                                                         |
 ' +--------------------------------+-------------------------------------------------------------------------------------+
-' | Ouvrir                         | Ouvre un fichier via ADODB.Stream                                             |
-' | Lire                           | Lit n caractères                                                              |
-' | LireEnregistrement             | Lit jusqu’au prochain séparateur                                              |
-' | LireFichier                    | Lit tout le fichier                                                           |
-' | FinFichier                     | Indique si la fin est atteinte                                                |
-' | Position                       | Déplace le pointeur                                                           |
-' | Ecrire                         | Écrit des données                                                             |
-' | EcrireEnregistrement           | Écrit un enregistrement texte                                                 |
-' | EnregistrerSous                | Sauvegarde le flux dans un fichier                                            |
-' | Fermer                         | Ferme le flux                                                                 |
-' | SelectionnerFichier            | Ouvre une boîte de dialogue                                                   |
-' | SelectionnerRepertoire         | Sélectionne un dossier                                                        |
-' | EstFichierVolumineux           | Vérifie > 4 Go                                                                |
-' | FichierExiste                  | Vérifie l’existence d'un fichier                                              |
-' | RepertoireExiste               | Vérifie l’existence d'un répertoire                                           |
-' | LongueurFichier                | Retourne la taille d'un fichier                                               |
-' | Extension                      | Retourner l'extension du fichier (en minuscules)                              |
+' | Ouvrir                         | Ouvre un fichier via ADODB.Stream                                                   |
+' | Lire                           | Lit n caractères                                                                    |
+' | LireEnregistrement             | Lit jusqu’au prochain séparateur                                                    |
+' | LireFichier                    | Lit tout le fichier                                                                 |
+' | FinFichier                     | Indique si la fin est atteinte                                                      |
+' | Position                       | Déplace le pointeur                                                                 |
+' | Ecrire                         | Écrit des données                                                                   |
+' | EcrireEnregistrement           | Écrit un enregistrement texte                                                       |
+' | EnregistrerSous                | Sauvegarde le flux dans un fichier                                                  |
+' | Fermer                         | Ferme le flux                                                                       |
+' | SelectionnerFichier            | Ouvre une boîte de dialogue                                                         |
+' | SelectionnerRepertoire         | Sélectionne un dossier                                                              |
+' | EstFichierVolumineux           | Vérifie > 4 Go                                                                      |
+' | FichierExiste                  | Vérifie l’existence d'un fichier                                                    |
+' | RepertoireExiste               | Vérifie l’existence d'un répertoire                                                 |
+' | LongueurFichier                | Retourne la taille d'un fichier                                                     |
+' | Extension                      | Retourner l'extension du fichier (en minuscules)                                    |
 ' +--------------------------------+-------------------------------------------------------------------------------------+
 '
 
@@ -149,7 +151,9 @@ Private pNomInitialFichier As String
 ' Répertoire sélectionné via la boite de dialogue
 Private pRepertoire As String
 ' Filtre pour la boîte à dialogue d'enregsitrement sous
-Private pIndexFiltre As FilterIndexSaveAsEnum
+Private pFileDialogSaveAsFilter As SaveAsFilterIndexEnum
+' Filtre pour la boîte à dialogue de sélection d'un fichier
+Private pFileDialogOpenFilter As OpenFilterIndexEnum
 
 '-------------------------------------------------------------------------------------------------------------------------
 ' Gestion des fichiers
@@ -439,23 +443,43 @@ Property Get Repertoire() As String
 End Property
 
 '-------------------------------------------------------------------------------------------------------------------------
-' Propriété : Filtre
+' Propriété : FileDialogSaveAsFilter
 ' Rôle      : Filtre à appliquer lors de la sélection des fichiers à enregistrer sous
-' Paramètre : IndexFiltre (FilterIndexSaveAsEnum)
+' Paramètre : IndexFiltre (SaveAsFilterIndexEnum)
 ' Erreurs   : -210 Index invalide
 '-------------------------------------------------------------------------------------------------------------------------
-Property Let Filtre(IndexFiltre As FilterIndexSaveAsEnum)
+Property Let FileDialogSaveAsFilter(FileDialogSaveAsFilter As SaveAsFilterIndexEnum)
 
-    If IndexFiltre < 0 Or IndexFiltre > 29 Then
-        Err.Raise -210, "AdoDB.Filtre", "Le filtre " & IndexFiltre & " est invalide."
+    If FileDialogSaveAsFilter < 0 Or FileDialogSaveAsFilter > 29 Then
+        Err.Raise -210, "AdoDB.Filtre", "Le filtre " & FileDialogSaveAsFilter & " est invalide."
     Else
-        pIndexFiltre = IndexFiltre
+        pFileDialogSaveAsFilter = FileDialogSaveAsFilter
     End If
     
 End Property
 
-Property Get Filtre() As FilterIndexSaveAsEnum
-    Filtre = pIndexFiltre
+Property Get FileDialogSaveAsFilter() As SaveAsFilterIndexEnum
+    FileDialogSaveAsFilter = pFileDialogSaveAsFilter
+End Property
+
+'-------------------------------------------------------------------------------------------------------------------------
+' Propriété : FileDialogOpenFilter
+' Rôle      : Filtre à appliquer lors de la sélection des fichiers à enregistrer sous
+' Paramètre : IndexFiltre (OpenFilterIndexEnum)
+' Erreurs   : -210 Index invalide
+'-------------------------------------------------------------------------------------------------------------------------
+Property Let FileDialogOpenFilter(FileDialogOpenFilter As OpenFilterIndexEnum)
+
+    If FileDialogOpenFilter < 0 Or FileDialogOpenFilter > 29 Then
+        Err.Raise -210, "AdoDB.Filtre", "Le filtre " & FileDialogOpenFilter & " est invalide."
+    Else
+        pFileDialogOpenFilter = FileDialogOpenFilter
+    End If
+    
+End Property
+
+Property Get FileDialogOpenFilter() As OpenFilterIndexEnum
+    FileDialogOpenFilter = pFileDialogOpenFilter
 End Property
 
 '-------------------------------------------------------------------------------------------------------------------------
@@ -818,9 +842,7 @@ Public Sub SelectionnerFichierEnregistrerSous()
             .InitialFileName = pNomInitialFichier
         End If
         .InitialView = msoFileDialogViewDetails
-        If pIndexFiltre <> NON_DEFINI Then
-            .FilterIndex = pIndexFiltre
-        End If
+        .FilterIndex = pFileDialogSaveAsFilter
         ' Titre par défaut de la boîte de dialogue
         If pTitreBoiteDialogue = "" Then
             .Title = "Sélectionner le répertoire et saisir le nom du fichier à enregistrer sous"
@@ -852,9 +874,7 @@ Public Sub SelectionnerFichier()
             .InitialFileName = pNomInitialFichier
         End If
         .InitialView = msoFileDialogViewDetails
-        If pIndexFiltre <> NON_DEFINI Then
-            .FilterIndex = pIndexFiltre
-        End If
+        .FilterIndex = pFileDialogOpenFilter
         ' Titre par défaut si non renseigné
         If pTitreBoiteDialogue = "" Then
             .Title = "Sélectionner le répertoire et le fichier"
