@@ -102,6 +102,55 @@ Attribute VB_Exposed = False
 ' | Extension                      | Retourner l'extension du fichier (en minuscules)                                    |
 ' +--------------------------------+-------------------------------------------------------------------------------------+
 '
+' Code erreur :
+' +--------+-------------------------------------------------------------------------------------------------------------+
+' | Code   | Description                                                                                                 |
+' +--------+-------------------------------------------------------------------------------------------------------------+
+' | -100   | L'encodage ne doit pas être défini pour les fichiers binaires.                                              |
+' | -101   | Le séparateur de lignes ne doit pas être défini pour les fichiers binaires.                                 |
+' | -102   | Le type de fichier & TypeFichier & est invalide.                                                            |
+' | -103   | L'encodage n'est pas renseigné.                                                                             |
+' | -104   | L'encodage ne doit pas être défini pour les fichiers binaires.                                              |
+' | -105   | L'encodage n'existe pas dans l'enum CharsetEnum.                                                            |
+' | -106   | L'encodage n'est pas renseigné.                                                                             |
+' | -107   | L'encodage ne doit pas être défini pour les fichiers binaires.                                              |
+' | -108   | Le séparateur ne doit pas être défini pour les fichiers binaires.                                           |
+' | -109   | Le séparateur & SeparateurLigne & est invalide.                                                             |
+' | -110   | Le type d'accès & ModeAcces & est invalide.                                                                 |
+' | -111   | Le nom du fichier doit être renseigné.                                                                      |
+' | -112   | Le titre de la boîte de dialogue doit être renseigné.                                                       |
+' | -113   | Le libellé du filtre doit être renseigné.                                                                   |
+' | -114   | Les extensions doivent être renseignées.                                                                    |
+' | -115   | Le nom initial du fichier n'est pas renseigné.                                                              |
+' | -116   | Le répertoire n'est pas renseigné.                                                                          |
+' | -117   | Le filtre & FileDialogSaveAsFilter & est invalide.                                                          |
+' | -118   | Le filtre & FileDialogOpenFilter & est invalide.                                                            |
+' | -119   | Le type de fichier n'est pas défini.                                                                        |
+' | -120   | L'encodage n'est pas défini.                                                                                |
+' | -121   | Le type d'accès n'est pas défini.                                                                           |
+' | -122   | Le nom du fichier n'est pas défini.                                                                         |
+' | -123   | Le fichier & pNomFichier & n'existe pas.                                                                    |
+' | -124   | Le fichier n'a pas été ouvert.                                                                              |
+' | -125   | Le nombre de caractères à lire n'est pas valide.                                                            |
+' | -126   | La lecture partielle d'un fichier binaire n'est pas possible.                                               |
+' | -127   | Le fichier n'a pas été ouvert.                                                                              |
+' | -128   | Le séparateur de ligne n'est pas défini.                                                                    |
+' | -129   | La lecture d'un enregistrement d'un fichier binaire n'est pas possible.                                     |
+' | -130   | Le fichier n'a pas été ouvert.                                                                              |
+' | -131   | Le fichier n'a pas été ouvert.                                                                              |
+' | -132   | Le fichier n'a pas été ouvert.                                                                              |
+' | -133   | L'écriture d'un enregistrement dans un fichier binaire n'est pas possible.                                  |
+' | -134   | Le fichier n'a pas été ouvert.                                                                              |
+' | -135   | L'écriture de données binaires dans fichier texte n'est pas possible.                                       |
+' | -136   | Le fichier n'a pas été ouvert.                                                                              |
+' | -137   | Le nom du fichier n'est pas défini.                                                                         |
+' | -138   | Le type de fichier n'est pas défini.                                                                        |
+' | -139   | Le fichier n'a pas été ouvert.                                                                              |
+' | -140   | Le nom du fichier n'est pas défini.                                                                         |
+' | -141   | Le nom du fichier n'est pas défini.                                                                         |
+' | -142   | Le nom du fichier n'est pas défini.                                                                         |
+' | -143   | Le nom du répertoire n'est pas défini.                                                                      |
+' +--------+-------------------------------------------------------------------------------------------------------------+
 
 Option Explicit
 Option Compare Text
@@ -122,9 +171,8 @@ End Enum
 '-------------------------------------------------------------------------------------------------------------------------
 
 ' Encodage du fichier texte
-Private pEncodage As String
+Private pEncodageAdodb As String
 Private pEncodageNum As CharsetEnum
-Private DicEncodage As Dictionary
 ' Séparateur de lignes (fichier texte uniquement)
 Private pSeparateurLigne As LineSeparatorsEnum
 ' Type de fichier : Texte ou Binaire
@@ -191,9 +239,9 @@ End Property
 Property Let TypeFichier(TypeFichier As StreamTypeEnum)
 
     Select Case TypeFichier
-        Case AD_TYPE_BINARY
+        Case AD_STREAM_TYPE_BINARY
             Select Case True
-                Case pEncodage <> ""
+                Case pEncodageAdodb <> ""
                     ' L'encodage n'est pas nécessaire pour lire un fichier binaire
                     Err.Raise -100, "AdoDB.TypeFichier", "L'encodage ne doit pas être défini pour les fichiers binaires."
                 Case pSeparateurLigne <> NON_DEFINI
@@ -202,7 +250,7 @@ Property Let TypeFichier(TypeFichier As StreamTypeEnum)
                 Case Else
                     pTypeFichier = TypeFichier
             End Select
-        Case AD_TYPE_TEXT
+        Case AD_STREAM_TYPE_TEXT
             pTypeFichier = TypeFichier
         Case Else
             Err.Raise -102, "AdoDB.TypeFichier", "Le type de fichier " & TypeFichier & " est invalide."
@@ -218,27 +266,26 @@ End Property
 ' Propriété : Encodage
 ' Rôle      : Définit l'encodage du fichier texte via CharsetEnum.
 ' Paramètre : EncodageNum (CharsetEnum)
-' Erreurs   : -110 encodage non renseigné
-'             -111 encodage défini pour un fichier binaire
-'             -112 encodage absent de l'enum
+' Erreurs   : -103 encodage non renseigné
+'             -104 encodage défini pour un fichier binaire
+'             -105 encodage absent de l'enum
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let Encodage(EncodageNum As CharsetEnum)
 
     Select Case True
         ' L'encodage doit être renseigné
         Case EncodageNum = NON_DEFINI
-            Err.Raise -110, "AdoDB.Encodage", "L'encodage n'est pas renseigné."
-        Case pTypeFichier = AD_TYPE_BINARY
+            Err.Raise -103, "AdoDB.Encodage", "L'encodage n'est pas renseigné."
+        Case pTypeFichier = AD_STREAM_TYPE_BINARY
             ' L'encodage n'est pas nécessaire pour lire un fichier binaire
-            Err.Raise -111, "AdoDB.Encodage", "L'encodage ne doit pas être défini pour les fichiers binaires."
+            Err.Raise -104, "AdoDB.Encodage", "L'encodage ne doit pas être défini pour les fichiers binaires."
             ' Vérifie que l'encodage existe dans l'enum
-        Case DicEncodage.Exists(EncodageNum)
-            pEncodageNum = EncodageNum
-            pEncodage = DicEncodage(EncodageNum)
         Case Else
-            ' Si l'encodage est absent de l'enum ListeEncodage et du dictionnaire dicEncodage alors une erreur est retournée.
-            ' La liste des encodages n'est pas exhaustive et doit être complétée si nécessaire, sinon utiliser la propriété EncodageTxt.
-            Err.Raise -112, "AdoDB.Encodage", "L'encodage n'existe pas dans l'enum CharsetEnum."
+            pEncodageNum = EncodageNum
+            pEncodageAdodb = ConvertirCharsetAdodb(EncodageNum)
+            If pEncodageAdodb = "" Then
+                Err.Raise -105, "AdoDB.Encodage", "L'encodage n'existe pas dans l'enum CharsetEnum."
+            End If
     End Select
     
 End Property
@@ -254,49 +301,49 @@ End Property
 ' Rôle      : Définit l'encodage libre (UTF-8, ASCII…).
 '             Aucun contrôle n'est réalisé, l'encodage est transmis tel quel à AdoDB qui va retourner une erreur s'il n'est pas valide.
 ' Paramètre : Encodage (String)
-' Erreurs   : -120 encodage vide
-'             -121 encodage défini pour un fichier binaire
+' Erreurs   : -106 encodage vide
+'             -107 encodage défini pour un fichier binaire
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let EncodageTxt(Encodage As String)
 
     Select Case True
         ' L'encodage doit être renseigné
         Case Trim$(Encodage) = ""
-            Err.Raise -120, "AdoDB.EncodageTxt", "L'encodage n'est pas renseigné."
+            Err.Raise -106, "AdoDB.EncodageTxt", "L'encodage n'est pas renseigné."
         ' L'encodage n'est pas nécessaire pour lire un fichier binaire
-        Case pTypeFichier = AD_TYPE_BINARY
-            Err.Raise -121, "AdoDB.EncodageTxt", "L'encodage ne doit pas être défini pour les fichiers binaires."
+        Case pTypeFichier = AD_STREAM_TYPE_BINARY
+            Err.Raise -107, "AdoDB.EncodageTxt", "L'encodage ne doit pas être défini pour les fichiers binaires."
         ' Aucun contrôle de l'encodage, la saisie est libre.
         Case Else
-            pEncodage = Encodage
-            pEncodageNum = AD_AUTRE
+            pEncodageAdodb = Encodage
+            pEncodageNum = AD_CHARSET_AUTRE
     End Select
     
 End Property
 
 Property Get EncodageTxt() As String
-    EncodageTxt = pEncodage
+    EncodageTxt = pEncodageAdodb
 End Property
 
 '-------------------------------------------------------------------------------------------------------------------------
 ' Propriété : SeparateurLigne
 ' Rôle      : Définit le séparateur de lignes pour les fichiers texte.
 ' Paramètre : SeparateurLigne (LineSeparatorsEnum)
-' Erreurs   : -130 séparateur défini pour un fichier binaire
-'             -131 séparateur invalide
+' Erreurs   : -108 séparateur défini pour un fichier binaire
+'             -109 séparateur invalide
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let SeparateurLigne(SeparateurLigne As LineSeparatorsEnum)
 
     ' Vérifier la valeur du séparateur de ligne
-    If SeparateurLigne = AD_CR Or SeparateurLigne = AD_CR_LF Or SeparateurLigne = AD_LF Then
-        If pTypeFichier = AD_TYPE_BINARY Then
+    If SeparateurLigne = AD_LINE_SEPARATOR_CR Or SeparateurLigne = AD_LINE_SEPARATOR_CR_LF Or SeparateurLigne = AD_LINE_SEPARATOR_LF Then
+        If pTypeFichier = AD_STREAM_TYPE_BINARY Then
             ' Le séparateur ne sert à rien pour les fichiers binaires
-            Err.Raise -130, "AdoDB.SeparateurLigne", "Le séparateur ne doit pas être défini pour les fichiers binaires."
+            Err.Raise -108, "AdoDB.SeparateurLigne", "Le séparateur ne doit pas être défini pour les fichiers binaires."
         Else
             pSeparateurLigne = SeparateurLigne
         End If
     Else
-        Err.Raise -131, "AdoDB.SeparateurLigne", "Le séparateur " & SeparateurLigne & " est invalide."
+        Err.Raise -109, "AdoDB.SeparateurLigne", "Le séparateur " & SeparateurLigne & " est invalide."
     End If
     
 End Property
@@ -309,14 +356,14 @@ End Property
 ' Propriété : ModeAcces
 ' Rôle      : Définit le mode d'accès au fichier (lecture/écriture).
 ' Paramètre : ModeAcces (ConnectModeEnum)
-' Erreurs   : -140 mode invalide
+' Erreurs   : -110 mode invalide
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let ModeAcces(ModeAcces As ConnectModeEnum)
 
-    If ModeAcces = AD_MODE_WRITE Or ModeAcces = AD_MODE_READ Or ModeAcces = AD_MODE_READ_WRITE Then
+    If ModeAcces = AD_CONNECT_MODE_WRITE Or ModeAcces = AD_CONNECT_MODE_READ Or ModeAcces = AD_CONNECT_MODE_READ_WRITE Then
         pModeAcces = ModeAcces
     Else
-        Err.Raise -140, "AdoDB.ModeAcces", "Le type d'accès " & ModeAcces & " est invalide."
+        Err.Raise -110, "AdoDB.ModeAcces", "Le type d'accès " & ModeAcces & " est invalide."
     End If
     
 End Property
@@ -329,12 +376,12 @@ End Property
 ' Propriété : NomFichier
 ' Rôle      : Définit le chemin complet du fichier à traiter.
 ' Paramètre : NomFichier (String)
-' Erreurs   : -150 nom vide
+' Erreurs   : -111 nom vide
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let NomFichier(NomFichier As String)
 
     If Trim$(NomFichier) = "" Then
-        Err.Raise -150, "AdoDB.Nomfichier", "Le nom du fichier doit être renseigné."
+        Err.Raise -111, "AdoDB.Nomfichier", "Le nom du fichier doit être renseigné."
     Else
         ' Convertir les noms de fichier sous forme d'URL au format Lecteur:\Répertoire\NomFichier.extension
         pNomFichier = ConvertirUrlSharePoint(NomFichier)
@@ -350,12 +397,12 @@ End Property
 ' Propriété : TitreBoiteDeDialogue
 ' Rôle      : Titre de la boîte de dialogue qui permet de sélectionner un fichier / répertoire
 ' Paramètre : Titre (string)
-' Erreurs   : -160 Titre non renseigné
+' Erreurs   : -112 Titre non renseigné
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let TitreBoiteDeDialogue(Titre As String)
 
     If Trim$(Titre) = "" Then
-        Err.Raise -160, "AdoDB.TitreBoiteDeDialogue", "Le titre de la boîte de dialogue doit être renseigné."
+        Err.Raise -112, "AdoDB.TitreBoiteDeDialogue", "Le titre de la boîte de dialogue doit être renseigné."
     Else
         pTitreBoiteDialogue = Titre
     End If
@@ -366,12 +413,12 @@ End Property
 ' Propriété : LibelleFiltre
 ' Rôle      : Libellé du filtre à appliquer afin de sélectionner les fichiers
 ' Paramètre : LibelleFiltre (string)
-' Erreurs   : -170 Libellé non renseigné
+' Erreurs   : -113 Libellé non renseigné
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let LibelleFiltre(LibelleFiltre As String)
 
     If Trim$(LibelleFiltre) = "" Then
-        Err.Raise -170, "AdoDB.LibelleFiltre", "Le libellé du filtre doit être renseigné."
+        Err.Raise -113, "AdoDB.LibelleFiltre", "Le libellé du filtre doit être renseigné."
     Else
         pLibelleFiltre = LibelleFiltre
     End If
@@ -386,12 +433,12 @@ End Property
 ' Propriété : ExtensionFiltre
 ' Rôle      : Filtre des extensions séparées par une virgule, eg. *.csv,*.txt
 ' Paramètre : ExtensionFiltre (String)
-' Erreurs   : -180 Extension non renseignée
+' Erreurs   : -114 Extension non renseignée
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let ExtensionFiltre(ExtensionFiltre As String)
 
     If Trim$(ExtensionFiltre) = "" Then
-        Err.Raise -180, "AdoDB.ExtensionFiltre", "Les extensions doivent être renseignées."
+        Err.Raise -114, "AdoDB.ExtensionFiltre", "Les extensions doivent être renseignées."
     Else
         pExtensionFiltre = ExtensionFiltre
     End If
@@ -406,12 +453,12 @@ End Property
 ' Propriété : NomInitialFichier
 ' Rôle      : Nom du fichier prérenseigné dans la boite de dialogue pour enregistrer sous
 ' Paramètre : NomInitialFichier (String)
-' Erreurs   : -190 Nom initial non renseigné
+' Erreurs   : -115 Nom initial non renseigné
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let NomInitialFichier(NomInitialFichier As String)
 
     If Trim$(NomInitialFichier) = "" Then
-        Err.Raise -190, "AdoDB.NomInitialFichier", "Le nom initial du fichier n'est pas renseigné."
+        Err.Raise -115, "AdoDB.NomInitialFichier", "Le nom initial du fichier n'est pas renseigné."
     Else
         pNomInitialFichier = NomInitialFichier
     End If
@@ -426,12 +473,12 @@ End Property
 ' Propriété : Repertoire
 ' Rôle      : Définit un répertoire ou récupère celui sélectionné dans la boite de dialogue
 ' Paramètre : Repertoire (string)
-' Erreurs   : -200 Répertoire non renseigné
+' Erreurs   : -116 Répertoire non renseigné
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let Repertoire(Repertoire As String)
     
     If Trim$(Repertoire) = "" Then
-        Err.Raise -200, "AdoDB.Repertoire", "Le répertoire n'est pas renseigné."
+        Err.Raise -116, "AdoDB.Repertoire", "Le répertoire n'est pas renseigné."
     Else
         pRepertoire = Repertoire
     End If
@@ -446,12 +493,12 @@ End Property
 ' Propriété : FileDialogSaveAsFilter
 ' Rôle      : Filtre à appliquer lors de la sélection des fichiers à enregistrer sous
 ' Paramètre : IndexFiltre (SaveAsFilterIndexEnum)
-' Erreurs   : -210 Index invalide
+' Erreurs   : -117 Index invalide
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let FileDialogSaveAsFilter(FileDialogSaveAsFilter As SaveAsFilterIndexEnum)
 
     If FileDialogSaveAsFilter < 0 Or FileDialogSaveAsFilter > 29 Then
-        Err.Raise -210, "AdoDB.Filtre", "Le filtre " & FileDialogSaveAsFilter & " est invalide."
+        Err.Raise -117, "AdoDB.Filtre", "Le filtre " & FileDialogSaveAsFilter & " est invalide."
     Else
         pFileDialogSaveAsFilter = FileDialogSaveAsFilter
     End If
@@ -466,12 +513,12 @@ End Property
 ' Propriété : FileDialogOpenFilter
 ' Rôle      : Filtre à appliquer lors de la sélection des fichiers à enregistrer sous
 ' Paramètre : IndexFiltre (OpenFilterIndexEnum)
-' Erreurs   : -210 Index invalide
+' Erreurs   : -118 Index invalide
 '-------------------------------------------------------------------------------------------------------------------------
 Property Let FileDialogOpenFilter(FileDialogOpenFilter As OpenFilterIndexEnum)
 
     If FileDialogOpenFilter < 0 Or FileDialogOpenFilter > 29 Then
-        Err.Raise -210, "AdoDB.Filtre", "Le filtre " & FileDialogOpenFilter & " est invalide."
+        Err.Raise -118, "AdoDB.Filtre", "Le filtre " & FileDialogOpenFilter & " est invalide."
     Else
         pFileDialogOpenFilter = FileDialogOpenFilter
     End If
@@ -532,32 +579,32 @@ End Property
 '   - SeparateurLigne (si lecture par ligne)
 '   - ModeAcces
 '   - NomFichier (si lecture)
-' Erreurs   : -220 type de fichier non défini
-'             -221 encodage non défini
-'             -222 mode d'accès non défini
-'             -223 nom de fichier non défini
-'             -224 fichier inexistant
+' Erreurs   : -119 type de fichier non défini
+'             -120 encodage non défini
+'             -121 mode d'accès non défini
+'             -122 nom de fichier non défini
+'             -123 fichier inexistant
 '------------------------------------------------------------------------------
 Public Sub Ouvrir()
     
     Select Case True
         ' Vérifier le type de fichier
         Case pTypeFichier = NON_DEFINI
-            Err.Raise -220, "AdoDB.Ouvrir", "Le type de fichier n'est pas défini."
+            Err.Raise -119, "AdoDB.Ouvrir", "Le type de fichier n'est pas défini."
         ' Vérifier que l'encodage est renseigné si le fichier est de type Texte
-        Case pTypeFichier = AD_TYPE_TEXT And pEncodage = ""
-            Err.Raise -221, "AdoDB.Ouvrir", "L'encodage n'est pas défini."
+        Case pTypeFichier = AD_STREAM_TYPE_TEXT And pEncodageAdodb = ""
+            Err.Raise -120, "AdoDB.Ouvrir", "L'encodage n'est pas défini."
         ' Vérifier que le type d'accès est renseigné
         Case pModeAcces = NON_DEFINI
-            Err.Raise -222, "AdoDB.Ouvrir", "Le type d'accès n'est pas défini."
-        Case pModeAcces = AD_MODE_READ
+            Err.Raise -121, "AdoDB.Ouvrir", "Le type d'accès n'est pas défini."
+        Case pModeAcces = AD_CONNECT_MODE_READ
             ' Si le nom de fichier n'est pas renseigné
             If Trim$(pNomFichier) = "" Then
-                Err.Raise -223, "AdoDB.Ouvrir", "Le nom du fichier n'est pas défini."
+                Err.Raise -122, "AdoDB.Ouvrir", "Le nom du fichier n'est pas défini."
             End If
             ' Vérifier que le fichier existe si l'accès est en lecture
             If FichierExiste = False Then
-                Err.Raise -224, "AdoDB.Ouvrir", "Le fichier " & pNomFichier & " n'existe pas."
+                Err.Raise -123, "AdoDB.Ouvrir", "Le fichier " & pNomFichier & " n'existe pas."
             End If
     End Select
     
@@ -565,15 +612,15 @@ Public Sub Ouvrir()
         ' Type de fichier : binaire ou texte
         .Type = pTypeFichier
         ' Si fichier texte, préciser l'encodage et le séparateur
-        If pTypeFichier = AD_TYPE_TEXT Then
-            .Charset = pEncodage
+        If pTypeFichier = AD_STREAM_TYPE_TEXT Then
+            .CharSet = pEncodageAdodb
             If pSeparateurLigne <> NON_DEFINI Then
                 .LineSeparator = pSeparateurLigne
             End If
         End If
         .Open
         ' Si ouverture en lecture alors on charge le fichier
-        If pModeAcces = AD_MODE_READ Then
+        If pModeAcces = AD_CONNECT_MODE_READ Then
             .LoadFromFile (pNomFichier)
         End If
     End With
@@ -589,22 +636,22 @@ End Sub
 '   - TypeFichier
 ' Paramètre : NbreCarALire (long)
 ' Résultat  : n caractères lus
-' Erreurs   : -230 fichier non ouvert
-'             -231 nombre de caractères invalide
-'             -232 lecture partielle impossible en binaire
+' Erreurs   : -124 fichier non ouvert
+'             -125 nombre de caractères invalide
+'             -126 lecture partielle impossible en binaire
 '-------------------------------------------------------------------------------------------------------------------------
 Public Function Lire(NbreCarALire As Long) As String
     
     Select Case True
         ' Accès impossible à un fichier non ouvert
         Case pStatutFichier <> OPENED_FILE
-            Err.Raise -230, "AdoDB.Lire", "Le fichier n'a pas été ouvert."
+            Err.Raise -124, "AdoDB.Lire", "Le fichier n'a pas été ouvert."
         ' Le nombre de caractères à lire doit être > 0
         Case NbreCarALire <= 0
-            Err.Raise -231, "AdoDB.Lire", "Le nombre de caractères à lire n'est pas valide."
+            Err.Raise -125, "AdoDB.Lire", "Le nombre de caractères à lire n'est pas valide."
         ' Seule la lecture complète d'un fichier binaire est possible
-        Case pTypeFichier = AD_TYPE_BINARY
-            Err.Raise -232, "AdoDB.Lire", "La lecture partielle d'un fichier binaire n'est pas possible."
+        Case pTypeFichier = AD_STREAM_TYPE_BINARY
+            Err.Raise -126, "AdoDB.Lire", "La lecture partielle d'un fichier binaire n'est pas possible."
         Case Else
             ' Lire les n caractères suivants
             Lire = pFichierADODB.ReadText(NbreCarALire)
@@ -619,27 +666,27 @@ End Function
 ' Propriétés obligatoires :
 '   - SeparateurLigne
 '   - TypeFichier
-' Erreurs   : -240 fichier non ouvert
-'             -241 séparateur non défini
-'             -242 lecture impossible en binaire
+' Erreurs   : -127 fichier non ouvert
+'             -128 séparateur non défini
+'             -129 lecture impossible en binaire
 '-------------------------------------------------------------------------------------------------------------------------
 Public Function LireEnregistrement() As String
     
     Select Case True
         ' Accès impossible à un fichier non ouvert
         Case pStatutFichier <> OPENED_FILE
-            Err.Raise -240, "AdoDB.LireEnregistrement", "Le fichier n'a pas été ouvert."
+            Err.Raise -127, "AdoDB.LireEnregistrement", "Le fichier n'a pas été ouvert."
         ' Vérifie que le séparateur a bien été défini pour la lecture par ligne
         Case pSeparateurLigne = NON_DEFINI
-            Err.Raise -241, "AdoDB.LireEnregistrement", "Le séparateur de ligne n'est pas défini."
+            Err.Raise -128, "AdoDB.LireEnregistrement", "Le séparateur de ligne n'est pas défini."
         ' Lecture du prochain enregistrement
-        Case pTypeFichier = AD_TYPE_TEXT
-            LireEnregistrement = pFichierADODB.ReadText(AD_READ_LINE)
+        Case pTypeFichier = AD_STREAM_TYPE_TEXT
+            LireEnregistrement = pFichierADODB.ReadText(AD_STREAM_READ_LINE)
             pNbreEnregLus = pNbreEnregLus + 1
             pNbreOctectsLus = pNbreOctectsLus + Len(LireEnregistrement)
         ' Les fichiers binaires ne comportent pas de séparateur, par conséquent, il n'est pas possible de lire un enregistrement
-        Case pTypeFichier = AD_TYPE_BINARY
-            Err.Raise -242, "AdoDB.LireEnregistrement", "La lecture d'un enregistrement d'un fichier binaire n'est pas possible."
+        Case pTypeFichier = AD_STREAM_TYPE_BINARY
+            Err.Raise -129, "AdoDB.LireEnregistrement", "La lecture d'un enregistrement d'un fichier binaire n'est pas possible."
     End Select
     
 End Function
@@ -649,13 +696,13 @@ End Function
 ' Rôle      : fin du fichier atteinte
 ' Paramètre : N/A
 ' Résultat  : Vrai si la fin du fichier est atteinte sinon Faux
-' Erreurs   : -250 Fichier non ouvert
+' Erreurs   : -130 Fichier non ouvert
 '-------------------------------------------------------------------------------------------------------------------------
 Property Get FinFichier() As Boolean
     
     ' Accès impossible à un fichier non ouvert
     If pStatutFichier <> OPENED_FILE Then
-        Err.Raise -250, "AdoDB.FinFichier", "Le fichier n'a pas été ouvert."
+        Err.Raise -130, "AdoDB.FinFichier", "Le fichier n'a pas été ouvert."
     End If
     
     FinFichier = pFichierADODB.EOS
@@ -681,21 +728,21 @@ End Sub
 ' Propriétés obligatoires :
 '   - TypeFichier
 ' Paramètre : N/A
-' Erreurs   : -260 fichier non ouvert
+' Erreurs   : -131 fichier non ouvert
 '-------------------------------------------------------------------------------------------------------------------------
 Public Function LireFichier() As Variant
     
     Select Case True
         ' Accès impossible à un fichier non ouvert
         Case pStatutFichier <> OPENED_FILE
-            Err.Raise -260, "AdoDB.LireFichier", "Le fichier n'a pas été ouvert."
+            Err.Raise -131, "AdoDB.LireFichier", "Le fichier n'a pas été ouvert."
         ' Lire entièrement un fichier binaire
-        Case pTypeFichier = AD_TYPE_BINARY
-            LireFichier = pFichierADODB.Read(AD_READ_ALL)
+        Case pTypeFichier = AD_STREAM_TYPE_BINARY
+            LireFichier = pFichierADODB.Read(AD_STREAM_READ_ALL)
             pNbreOctectsLus = pNbreOctectsLus + Len(LireFichier)
         ' Lire entièrement un fichier texte
-        Case pTypeFichier = AD_TYPE_TEXT
-            LireFichier = pFichierADODB.ReadText(AD_READ_ALL)
+        Case pTypeFichier = AD_STREAM_TYPE_TEXT
+            LireFichier = pFichierADODB.ReadText(AD_STREAM_READ_ALL)
             pNbreOctectsLus = pNbreOctectsLus + Len(LireFichier)
     End Select
 
@@ -708,23 +755,23 @@ End Function
 ' Propriétés obligatoires :
 '   - TypeFichier
 ' Résultat  : Ecriture du flux AdoDB.Stream
-' Erreurs   : -270 Fichier non ouvert
-'             -271 Fichier binaire invalide
+' Erreurs   : -132 Fichier non ouvert
+'             -133 Fichier binaire invalide
 '-------------------------------------------------------------------------------------------------------------------------
 Public Sub EcrireEnregistrement(Enregistrement As String)
     
     Select Case True
         ' Accès impossible à un fichier non ouvert
         Case pStatutFichier <> OPENED_FILE
-            Err.Raise -270, "AdoDB.EcrireEnregistrement", "Le fichier n'a pas été ouvert."
+            Err.Raise -132, "AdoDB.EcrireEnregistrement", "Le fichier n'a pas été ouvert."
         ' Ecriture de l'enregistrement dans le fichier texte. Les séparateurs CR/LF doivent être présents dans l'enregistrement.
-        Case pTypeFichier = AD_TYPE_TEXT
+        Case pTypeFichier = AD_STREAM_TYPE_TEXT
             pFichierADODB.WriteText Enregistrement
             pNbreEnregEcrits = pNbreEnregEcrits + 1
             pNbreOctectsEcrits = pNbreOctectsEcrits + Len(Enregistrement)
         ' Il n'est pas possible d'écrire un enregistrement dans un fichier binaire.
-        Case pTypeFichier = AD_TYPE_BINARY
-            Err.Raise -271, "AdoDB.EcrireEnregistrement", "L'écriture d'un enregistrement dans un fichier binaire n'est pas possible."
+        Case pTypeFichier = AD_STREAM_TYPE_BINARY
+            Err.Raise -133, "AdoDB.EcrireEnregistrement", "L'écriture d'un enregistrement dans un fichier binaire n'est pas possible."
     End Select
     
 End Sub
@@ -736,22 +783,22 @@ End Sub
 ' Propriétés obligatoires :
 '   - TypeFichier
 ' Résultat  : Ecriture du flux AdoDB.Stream
-' Erreurs   : -280 fichier non ouvert
-'             -281 Fichier texte invalide
+' Erreurs   : -134 fichier non ouvert
+'             -135 Fichier texte invalide
 '-------------------------------------------------------------------------------------------------------------------------
 Public Sub Ecrire(Donnees As Variant)
     
     Select Case True
         ' Accès impossible à un fichier non ouvert
         Case pStatutFichier <> OPENED_FILE
-            Err.Raise -280, "AdoDB.Ecrire", "Le fichier n'a pas été ouvert."
+            Err.Raise -134, "AdoDB.Ecrire", "Le fichier n'a pas été ouvert."
         ' Ecrire le fichier binaire (en une seule fois)
-        Case pTypeFichier = AD_TYPE_BINARY
+        Case pTypeFichier = AD_STREAM_TYPE_BINARY
             pFichierADODB.Write Donnees
             pNbreOctectsEcrits = pNbreOctectsEcrits + Len(Donnees)
         ' Il n'est pas possible d'écrire des données brutes dans un fichier texte.
-        Case pTypeFichier = AD_TYPE_TEXT
-            Err.Raise -281, "AdoDB.Ecrire", "L'écriture de données binaires dans fichier texte n'est pas possible."
+        Case pTypeFichier = AD_STREAM_TYPE_TEXT
+            Err.Raise -135, "AdoDB.Ecrire", "L'écriture de données binaires dans fichier texte n'est pas possible."
     End Select
     
 End Sub
@@ -765,28 +812,28 @@ End Sub
 '   - TypeFichier
 '   - Encodage
 ' Résultat  : Fichier physique écrit
-' Erreurs   : -290 fichier non ouvert
-'             -291 Nom de fichier non renseigné
-'             -292 type de fichier non défini
+' Erreurs   : -136 fichier non ouvert
+'             -137 Nom de fichier non renseigné
+'             -138 type de fichier non défini
 '-------------------------------------------------------------------------------------------------------------------------
 Public Sub EnregistrerSous()
 
     Select Case True
         Case pStatutFichier <> OPENED_FILE
             ' Accès impossible à un fichier non ouvert
-            Err.Raise -290, "AdoDB.EnregistrerSous", "Le fichier n'a pas été ouvert."
+            Err.Raise -136, "AdoDB.EnregistrerSous", "Le fichier n'a pas été ouvert."
         Case Trim$(pNomFichier) = ""
-            Err.Raise -291, "AdoDB.EnregistrerSous", "Le nom du fichier n'est pas défini."
+            Err.Raise -137, "AdoDB.EnregistrerSous", "Le nom du fichier n'est pas défini."
         Case pTypeFichier = NON_DEFINI
-            Err.Raise -292, "AdoDB.EnregistrerSous", "Le type de fichier n'est pas défini."
+            Err.Raise -138, "AdoDB.EnregistrerSous", "Le type de fichier n'est pas défini."
         Case Else
-            If pEncodageNum = AD_UTF_8 Then
+            If pEncodageNum = AD_CHARSET_UTF_8 Then
                 ' Création d'un flux pour le fichier UTF_8 sans BOM
                 Dim oFichierUtf8 As Object
                 Set oFichierUtf8 = CreateObject("ADODB.STREAM")
                 With oFichierUtf8
-                    .Mode = AD_MODE_READ_WRITE
-                    .Type = AD_TYPE_BINARY
+                    .Mode = AD_CONNECT_MODE_READ_WRITE
+                    .Type = AD_STREAM_TYPE_BINARY
                     .Open
                 End With
                 With pFichierADODB
@@ -797,12 +844,12 @@ Public Sub EnregistrerSous()
                     .Flush
                 End With
                 With oFichierUtf8
-                    .SaveToFile pNomFichier, AD_SAVE_CREATE_OVER_WRITE
+                    .SaveToFile pNomFichier, AD_SAVE_OPTION_CREATE_OVER_WRITE
                     .Close
                 End With
                 Set oFichierUtf8 = Nothing
             Else
-                pFichierADODB.SaveToFile pNomFichier, AD_SAVE_CREATE_OVER_WRITE
+                pFichierADODB.SaveToFile pNomFichier, AD_SAVE_OPTION_CREATE_OVER_WRITE
             End If
     End Select
     
@@ -813,13 +860,13 @@ End Sub
 ' Rôle      : Fermer le flux AdoDB.Stream
 ' Paramètre : N/A
 ' Résultat  : Flux fermé
-' Erreurs   : -300 fichier non ouvert
+' Erreurs   : -139 fichier non ouvert
 '-------------------------------------------------------------------------------------------------------------------------
 Public Sub Fermer()
     
     If pStatutFichier <> OPENED_FILE Then
         ' Accès impossible à un fichier non ouvert
-        Err.Raise -300, "AdoDB.Fermer", "Le fichier n'a pas été ouvert."
+        Err.Raise -139, "AdoDB.Fermer", "Le fichier n'a pas été ouvert."
     Else
         pFichierADODB.Close
         pStatutFichier = CLOSED_FILE
@@ -927,7 +974,7 @@ End Sub
 ' Propriété obligatoire :
 '   - NomFichier
 ' Résultat  : Vrai si le fichier a une taille > 4 Go sinon Faux
-' Erreurs   : -310 nom de fichier non renseigné
+' Erreurs   : -140 nom de fichier non renseigné
 '-------------------------------------------------------------------------------------------------------------------------
 Public Function EstFichierVolumineux(Optional NomFichier As String) As Boolean
     
@@ -939,7 +986,7 @@ Public Function EstFichierVolumineux(Optional NomFichier As String) As Boolean
         Case pNomFichier <> ""
             NomFichierLocal = pNomFichier
         Case Else
-            Err.Raise -310, "AdoDB.EstFichierVolumineux", "Le nom du fichier n'est pas défini."
+            Err.Raise -140, "AdoDB.EstFichierVolumineux", "Le nom du fichier n'est pas défini."
     End Select
     
     If LongueurFichier(NomFichierLocal) > 4400000000# Then
@@ -957,7 +1004,7 @@ End Function
 ' Propriétés facultatives :
 '   - NomFichier
 ' Résultat  : taille du fichier
-' Erreurs   : -320 nom de fichier non renseigné
+' Erreurs   : -141 nom de fichier non renseigné
 '-------------------------------------------------------------------------------------------------------------------------
 Public Function LongueurFichier(Optional NomFichier As String) As Double
 
@@ -970,7 +1017,7 @@ Public Function LongueurFichier(Optional NomFichier As String) As Double
         Case pNomFichier <> ""
             NomFichierLocal = pNomFichier
         Case Else
-            Err.Raise -320, "AdoDB.LongueurFichier", "Le nom du fichier n'est pas défini."
+            Err.Raise -141, "AdoDB.LongueurFichier", "Le nom du fichier n'est pas défini."
     End Select
 
     Set oFileSystem = CreateObject("Scripting.FileSystemObject")
@@ -986,7 +1033,7 @@ End Function
 ' Propriétés facultatives :
 '   - NomFichier
 ' Résultat  : Vrai si le fichier physique existe sinon Faux
-' Erreurs   : -330 nom du fichier non renseigné
+' Erreurs   : -142 nom du fichier non renseigné
 '-------------------------------------------------------------------------------------------------------------------------
 Public Function FichierExiste(Optional NomFichier As String) As Boolean
     
@@ -998,7 +1045,7 @@ Public Function FichierExiste(Optional NomFichier As String) As Boolean
         Case pNomFichier <> ""
             NomFichierLocal = pNomFichier
         Case Else
-            Err.Raise -330, "AdoDB.FichierExiste", "Le nom du fichier n'est pas défini."
+            Err.Raise -142, "AdoDB.FichierExiste", "Le nom du fichier n'est pas défini."
     End Select
 
     FichierExiste = Dir(NomFichierLocal, vbNormal) <> ""
@@ -1012,7 +1059,7 @@ End Function
 ' Propriétés facultatives :
 '   - Repertoire
 ' Résultat  : Vrai si le répertoire existe sinon Faux
-' Erreurs   : -340 nom du répertoire non renseigné
+' Erreurs   : -143 nom du répertoire non renseigné
 '-------------------------------------------------------------------------------------------------------------------------
 Public Function RepertoireExiste(Optional Repertoire As String) As Boolean
     
@@ -1024,7 +1071,7 @@ Public Function RepertoireExiste(Optional Repertoire As String) As Boolean
         Case pRepertoire <> ""
             NomRepertoire = pRepertoire
         Case Else
-            Err.Raise -340, "AdoDB.RepertoireExiste", "Le nom du répertoire n'est pas défini."
+            Err.Raise -143, "AdoDB.RepertoireExiste", "Le nom du répertoire n'est pas défini."
     End Select
 
     RepertoireExiste = Dir(NomRepertoire, vbDirectory) <> ""
@@ -1063,7 +1110,7 @@ Private Function ConvertirUrlSharePoint(Chemin As String) As String
             ConvertirUrlSharePoint = "\\" & sListeDossiers(2) & "@SSL\DavWWWRoot"
             For iNbDossiers = 3 To UBound(sListeDossiers)
                 ConvertirUrlSharePoint = ConvertirUrlSharePoint & "\" & sListeDossiers(iNbDossiers)
-            Next
+            Next iNbDossiers
         Case Chemin Like "https://d.docs.live.net/*"
             ' Recherche la chaîne "/documents" afin d'obtenir le début de l'arborescence dans le dossier des documents
             lPosDoc = InStr(1, Chemin, "/Documents/", vbTextCompare)
@@ -1108,32 +1155,9 @@ End Function
 ' Erreurs   : N/A
 '-------------------------------------------------------------------------------------------------------------------------
 Private Sub Class_Initialize()
-    
+  
     ' Création d'un objet ADODB
     Set pFichierADODB = CreateObject("ADODB.STREAM")
-
-    ' Création d'un dictionnaire des encodages
-    Set DicEncodage = New Dictionary
-    ' Ajout des encodages (à compléter si nécessaire)
-    ' clé : libellé de l'encodage identique aux clés de registre charset de windows
-    ' La liste ci-dessous doit être identique à l'enum CharsetEnum
-    DicEncodage.Add NON_DEFINI, "Non défini"
-    DicEncodage.Add AD_ASCII, "iso-8859-1"
-    DicEncodage.Add AD_LATIN_2, "iso-8859-2"
-    DicEncodage.Add AD_LATIN_4, "iso-8859-4"
-    DicEncodage.Add AD_CYRILLIQUE, "iso-8859-5"
-    DicEncodage.Add AD_GREC, "iso-8859-7"
-    DicEncodage.Add AD_LATIN_5, "iso-8859-9"
-    DicEncodage.Add AD_COREEN, "ks_c_5601-1987"
-    DicEncodage.Add AD_UTF_7, "utf-7"
-    DicEncodage.Add AD_UTF_8, "utf-8"
-    DicEncodage.Add AD_UTF_8_BOM, "utf-8"
-    DicEncodage.Add AD_CP_1250, "Windows-1250"
-    DicEncodage.Add AD_CP_1251, "Windows-1251"
-    DicEncodage.Add AD_CP_1252, "windows-1252"
-    DicEncodage.Add AD_ISO_8859_11, "windows-874"
-    DicEncodage.Add AD_ARABE, "iso-8859-6"
-    DicEncodage.Add AD_AUTRE, "Autre"
     
     ' Fichier pas encore ouvert
     pStatutFichier = UNDEFINED_FILE_STATUS
@@ -1151,6 +1175,5 @@ End Sub
 Private Sub Class_Terminate()
 
     Set pFichierADODB = Nothing
-    Set DicEncodage = Nothing
 
 End Sub

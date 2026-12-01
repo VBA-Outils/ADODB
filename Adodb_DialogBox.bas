@@ -43,6 +43,9 @@ Attribute VB_Name = "Adodb_DialogBox"
 ' | OuvrirBoiteDialogueFichier     | Afficher une boite de dialogue afin de sélectionner un nom de fichier               |
 ' +--------------------------------+-------------------------------------------------------------------------------------+
 
+Option Explicit
+Option Compare Text
+
 '-------------------------------------------------------------------------------------------------------------------------
 ' Enum de choix du type de boite de dialogue à afficher
 '-------------------------------------------------------------------------------------------------------------------------
@@ -96,7 +99,7 @@ Public Function OuvrirBoiteDialogueFichier(TypeBoiteDialogue As TypeBoiteDialogu
             If Fichier <> False Then
                 OuvrirBoiteDialogueFichier = Fichier
             End If
-        ' Boite de dialogue de sélectionner d'un répertoire
+        ' Boite de dialogue de sélection d'un répertoire
         Case BOITE_DIALOGUE_SELECTIONNER_REPERTOIRE
             Set FichierAdodb = New ADODB
             With FichierAdodb
