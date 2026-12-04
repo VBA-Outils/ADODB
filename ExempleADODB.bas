@@ -14,9 +14,9 @@ Public Sub EcrireLireFichiers()
     
     ' Ouverture du fichier CSV en écriture
     With oFichier
-        .TypeFichier = AD_TYPE_TEXT
-        .TypeAcces = AD_MODE_WRITE
-        .Encodage = AD_UTF_8
+        .TypeFichier = AD_STREAM_TYPE_TEXT
+        .ModeAcces = AD_CONNECT_MODE_WRITE
+        .Encodage = AD_CHARSET_UTF_8
         .Ouvrir
         ' Ecriture dans le flux ADODB de l'entête du fichier texte
         sEnreg = "Marque;Modele;Categorie;Carburant;Puissance" & vbCrLf
@@ -28,7 +28,7 @@ Public Sub EcrireLireFichiers()
         .EcrireEnregistrement (sEnreg)
         ' Sélectionner le nom du fichier
         .NomInitialFichier = Environ("OneDrive") & "\Documents\tests.txt"
-        .ExtensionFiltre = "*.txt"
+        .ExtensionFiltre = "*.csv"
         .TitreBoiteDeDialogue = "Enregistrer le fichier sous"
         .SelectionnerFichierEnregistrerSous
         ' Si le nom du fichier n'a pas été sélectionné alors on quitte
@@ -45,10 +45,10 @@ Public Sub EcrireLireFichiers()
     
     ' Ouverture du fichier en lecture
     With oFichier
-        .TypeFichier = AD_TYPE_TEXT
-        .TypeAcces = AD_MODE_READ
-        .Encodage = AD_UTF_8
-        .SeparateurLigne = AD_CR_LF
+        .TypeFichier = AD_STREAM_TYPE_TEXT
+        .ModeAcces = AD_CONNECT_MODE_READ
+        .Encodage = AD_CHARSET_UTF_8
+        .SeparateurLigne = AD_LINE_SEPARATOR_CR_LF
         .NomFichier = sNomFichier
         .Ouvrir
     End With
