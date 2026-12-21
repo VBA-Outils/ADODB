@@ -73,7 +73,7 @@ End Enum
 '-------------------------------------------------------------------------------------------------------------------------
 Public Function OuvrirBoiteDialogueFichier(TypeBoiteDialogue As TypeBoiteDialogueEnum, Chemin As String, Optional FileDialogSaveAsFilter As SaveAsFilterIndexEnum, Optional FileDialogOpenFilter As OpenFilterIndexEnum, Optional FileFilter As String) As String
 
-    Dim FichierAdodb As ADODB, Fichier As Variant
+    Dim FichierAdodb As ADODB, fichier As Variant
     
     Select Case TypeBoiteDialogue
         ' Boite de dialogue de sélection d'un nom de fichier avec un filtre Excel sur le type de fichier
@@ -100,10 +100,10 @@ Public Function OuvrirBoiteDialogueFichier(TypeBoiteDialogue As TypeBoiteDialogu
             Set FichierAdodb = Nothing
         ' Boite de dialogue de sélection d'un nom de fichier avec un filtre personnalisé
         Case BOITE_DIALOGUE_APPLICATION_ENREGISTRER_SOUS
-            Fichier = Application.GetSaveAsFilename(InitialFileName:=Chemin, _
+            fichier = Application.GetSaveAsFilename(InitialFileName:=Chemin, _
                       FileFilter:=FileFilter, FilterIndex:=1, Title:="Sélectionner le nom du fichier")
-            If Fichier <> False Then
-                OuvrirBoiteDialogueFichier = Fichier
+            If fichier <> False Then
+                OuvrirBoiteDialogueFichier = fichier
             End If
         ' Boite de dialogue de sélection d'un répertoire
         Case BOITE_DIALOGUE_SELECTIONNER_REPERTOIRE
