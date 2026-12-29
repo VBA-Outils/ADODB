@@ -45,19 +45,23 @@ Attribute VB_Exposed = False
 ' | Version | Date       | Description                                                                                   |
 ' +----------------------+-----------------------------------------------------------------------------------------------+
 ' |  1.00   | 02/12/2026 | Création de la version 1.00                                                                   |
+' |  1.04   | 27/12/2026 | Audit : Gestion des erreurs dans EnregistrerSous, et sauvegarde de la position                |
 ' +---------+------------+-----------------------------------------------------------------------------------------------+
-
-'-------------------------------------------------------------------------------------------------------------------------
-' Module de classe : AdoDB
-' Descritpion      : Encapsulage des fonctionnalités AdoDB.Stream dans une classe VBA afin de gérer des fichiers texte et binaire.
-'                    La classe permet de faire abstraction de ADODB en proposant des domaines de valeurs pour chaque propriété.
-'                    Les contrôles réalisés pour chaque propriété et méthode sécurise les appels à AdoDB en signalant les erreurs
-'                    en amont.
-' Limites connues  : La gestion des fichiers de plus de 4 Go n'est pas gérée correctement par AdoDB. Lors de la lecture de gros
-'                    fichiers, une perte de données est généralement constatée. Cela se manifeste par des enregistrements qui
-'                    sont ignorés et par conséquent absents lors de la lecture de tous les enregistrements d'un fichier texte.
-'-------------------------------------------------------------------------------------------------------------------------
-
+'
+' +----------------------------------------------------------------------------------------------------------------------+
+' | Module de classe : AdoDB                                                                                             |
+' | Descritpion      : Encapsulage des fonctionnalités AdoDB.Stream dans une classe VBA afin de gérer des fichiers texte |
+' |                    et binaire.                                                                                       |
+' |                    La classe permet de faire abstraction de ADODB en proposant des domaines de valeurs pour chaque   |
+' |                    propriété.                                                                                        |
+' |                    Les contrôles réalisés pour chaque propriété et méthode sécurise les appels à AdoDB en signalant  |
+' |                    les erreurs en amont.                                                                             |
+' | Limites connues  : La gestion des fichiers de plus de 4 Go n'est pas gérée correctement par AdoDB. Lors de la lecture|
+' |                    de gros fichiers, une perte de données est généralement constatée. Cela se manifeste par des      |
+' |                    enregistrements qui sont ignorés et par conséquent absents lors de la lecture de tous les         |
+' |                    enregistrements d'un fichier texte.                                                               |
+' +----------------------------------------------------------------------------------------------------------------------+
+'
 '-------------------------------------------------------------------------------------------------------------------------
 ' Propriétés :
 ' +--------------------------------+--------------------+----------------------------------------------------------------+
@@ -143,8 +147,6 @@ Attribute VB_Exposed = False
 ' | -128   | Le séparateur de ligne n'est pas défini.                                                                    |
 ' | -129   | La lecture d'un enregistrement d'un fichier binaire n'est pas possible.                                     |
 ' | -130   | Le fichier n'a pas été ouvert.                                                                              |
-' | -131   | Le fichier n'a pas été ouvert.                                                                              |
-' | -132   | Le fichier n'a pas été ouvert.                                                                              |
 ' | -133   | L'écriture d'un enregistrement dans un fichier binaire n'est pas possible.                                  |
 ' | -134   | Le fichier n'a pas été ouvert.                                                                              |
 ' | -135   | L'écriture de données binaires dans fichier texte n'est pas possible.                                       |
@@ -220,7 +222,6 @@ Private pStatutFichier As FileStatusEnum
 Private pNbreEnregLus As Long
 Private pNbreEnregEcrits As Long
 ' Compteurs en octets
-Private pNbreOctectsLus As Long
 Private pNbreOctectsEcrits As Long
 
 '-------------------------------------------------------------------------------------------------------------------------
@@ -563,7 +564,7 @@ End Property
 ' Erreurs   : N/A
 '-------------------------------------------------------------------------------------------------------------------------
 Property Get NbreOctectsLus() As Long
-    NbreOctectsLus = pNbreOctectsLus
+    NbreOctectsLus = pFichierADODB.Position
 End Property
 
 '-------------------------------------------------------------------------------------------------------------------------
@@ -610,7 +611,7 @@ Public Sub Ouvrir()
                 Err.Raise -122, "AdoDB.Ouvrir", "Le nom du fichier n'est pas défini."
             End If
             ' Vérifier que le fichier existe si l'accès est en lecture
-            If FichierExiste = False Then
+            If Not FichierExiste Then
                 Err.Raise -123, "AdoDB.Ouvrir", "Le fichier " & pNomFichier & " n'existe pas."
             End If
     End Select
@@ -662,7 +663,6 @@ Public Function Lire(NbreCarALire As Long) As String
         Case Else
             ' Lire les n caractères suivants
             Lire = pFichierADODB.ReadText(NbreCarALire)
-            pNbreOctectsLus = pNbreOctectsLus + Len(Lire)
     End Select
     
 End Function
@@ -690,7 +690,6 @@ Public Function LireEnregistrement() As String
         Case pTypeFichier = AD_STREAM_TYPE_TEXT
             LireEnregistrement = pFichierADODB.ReadText(AD_STREAM_READ_LINE)
             pNbreEnregLus = pNbreEnregLus + 1
-            pNbreOctectsLus = pNbreOctectsLus + Len(LireEnregistrement)
         ' Les fichiers binaires ne comportent pas de séparateur, par conséquent, il n'est pas possible de lire un enregistrement
         Case pTypeFichier = AD_STREAM_TYPE_BINARY
             Err.Raise -129, "AdoDB.LireEnregistrement", "La lecture d'un enregistrement d'un fichier binaire n'est pas possible."
@@ -735,24 +734,22 @@ End Sub
 ' Propriétés obligatoires :
 '   - TypeFichier
 ' Paramètre : N/A
-' Erreurs   : -131 fichier non ouvert
+' Erreurs   : -130 fichier non ouvert
 '-------------------------------------------------------------------------------------------------------------------------
 Public Function LireFichier() As Variant
     
     Select Case True
         ' Accès impossible à un fichier non ouvert
         Case pStatutFichier <> OPENED_FILE
-            Err.Raise -131, "AdoDB.LireFichier", "Le fichier n'a pas été ouvert."
+            Err.Raise -130, "AdoDB.LireFichier", "Le fichier n'a pas été ouvert."
         Case LongueurFichier > 2147483648#
             Err.Raise -144, "AdoDB.LireFichier", "Dépassement de capacité d'une chaine de caractères VBA "
         ' Lire entièrement un fichier binaire
         Case pTypeFichier = AD_STREAM_TYPE_BINARY
             LireFichier = pFichierADODB.Read(AD_STREAM_READ_ALL)
-            pNbreOctectsLus = pNbreOctectsLus + Len(LireFichier)
         ' Lire entièrement un fichier texte
         Case pTypeFichier = AD_STREAM_TYPE_TEXT
             LireFichier = pFichierADODB.ReadText(AD_STREAM_READ_ALL)
-            pNbreOctectsLus = pNbreOctectsLus + Len(LireFichier)
     End Select
 
 End Function
@@ -764,7 +761,7 @@ End Function
 ' Propriétés obligatoires :
 '   - TypeFichier
 ' Résultat  : Ecriture du flux AdoDB.Stream
-' Erreurs   : -132 Fichier non ouvert
+' Erreurs   : -130 Fichier non ouvert
 '             -133 Fichier binaire invalide
 '-------------------------------------------------------------------------------------------------------------------------
 Public Sub EcrireEnregistrement(Enregistrement As String)
@@ -772,7 +769,7 @@ Public Sub EcrireEnregistrement(Enregistrement As String)
     Select Case True
         ' Accès impossible à un fichier non ouvert
         Case pStatutFichier <> OPENED_FILE
-            Err.Raise -132, "AdoDB.EcrireEnregistrement", "Le fichier n'a pas été ouvert."
+            Err.Raise -130, "AdoDB.EcrireEnregistrement", "Le fichier n'a pas été ouvert."
         ' Ecriture de l'enregistrement dans le fichier texte. Les séparateurs CR/LF doivent être présents dans l'enregistrement.
         Case pTypeFichier = AD_STREAM_TYPE_TEXT
             pFichierADODB.WriteText Enregistrement
@@ -827,6 +824,14 @@ End Sub
 '-------------------------------------------------------------------------------------------------------------------------
 Public Sub EnregistrerSous()
 
+    Dim oFichierUtf8 As Object
+    Dim lErreur As Long
+    Dim sDescription As String
+    Dim sSource As String
+    Dim lPositionInitiale As Long
+
+    On Error GoTo GestionErreur
+    
     Select Case True
         Case pStatutFichier <> OPENED_FILE
             ' Accès impossible à un fichier non ouvert
@@ -838,7 +843,6 @@ Public Sub EnregistrerSous()
         Case Else
             If pEncodageNum = AD_CHARSET_UTF_8 Then
                 ' Création d'un flux pour le fichier UTF_8 sans BOM
-                Dim oFichierUtf8 As Object
                 Set oFichierUtf8 = CreateObject("ADODB.STREAM")
                 With oFichierUtf8
                     .Mode = AD_CONNECT_MODE_READ_WRITE
@@ -846,21 +850,46 @@ Public Sub EnregistrerSous()
                     .Open
                 End With
                 With pFichierADODB
+                    lPositionInitiale = pFichierADODB.Position
                     ' Ignorer les caractères du BOM
                     .Position = 3
                     ' Copier le contenu du flux dans le nouveau flux
                     .CopyTo oFichierUtf8
-                    .Flush
+                    pFichierADODB.Position = lPositionInitiale
                 End With
                 With oFichierUtf8
                     .SaveToFile pNomFichier, AD_SAVE_OPTION_CREATE_OVER_WRITE
-                    .Close
                 End With
                 Set oFichierUtf8 = Nothing
             Else
                 pFichierADODB.SaveToFile pNomFichier, AD_SAVE_OPTION_CREATE_OVER_WRITE
             End If
     End Select
+
+Nettoyage:
+
+    ' Si l'objet oFichierUtf8 a été créé
+    If Not oFichierUtf8 Is Nothing Then
+        On Error Resume Next
+        If oFichierUtf8.State = 1 Then
+            oFichierUtf8.Close
+        End If
+        Set oFichierUtf8 = Nothing
+        On Error GoTo 0
+    End If
+    
+    If lErreur <> 0 Then
+        Err.Raise lErreur, sSource, sDescription
+    End If
+
+    Exit Sub
+
+GestionErreur:
+
+    lErreur = Err.Number
+    sDescription = Err.Description
+    sSource = Err.Source
+    Resume Nettoyage
     
 End Sub
 
@@ -1103,13 +1132,13 @@ Private Function ConvertirUrlSharePoint(Chemin As String) As String
     Dim sListeDossiers() As String, iNbDossiers As Integer, lPosDoc As Long, Repertoire As String
     
     ' Si le chemin du fichier commence par http
-    If StrComp(Left$(Chemin, 4), "http", vbTextCompare) = 0 Then
+    If StrComp(Left$(Chemin, 4), "http") = 0 Then
         Chemin = LCase$(Chemin)
         Select Case True
         ' Espace personnel sur SharePoint (i.e. OneDrive Commercial)
         Case Chemin Like "https://*-my.sharepoint.com/personal/*"
             ' Recherche la chaîne "/Documents/documents" afin d'obtenir le début de l'arborescence dans le dossier des documents
-            lPosDoc = InStr(1, Chemin, "/Documents/Documents/", vbTextCompare) + Len("/Documents")
+            lPosDoc = InStr(1, Chemin, "/Documents/Documents/") + Len("/Documents")
             ' Le répertoire local est récupéré à partir du 2ème /Documents
             Repertoire = Mid$(Chemin, lPosDoc, Len(Chemin) - lPosDoc + 1)
             ConvertirUrlSharePoint = Environ("OneDriveCommercial") & Replace$(Repertoire, "/", "\")
@@ -1122,7 +1151,7 @@ Private Function ConvertirUrlSharePoint(Chemin As String) As String
             Next iNbDossiers
         Case Chemin Like "https://d.docs.live.net/*"
             ' Recherche la chaîne "/documents" afin d'obtenir le début de l'arborescence dans le dossier des documents
-            lPosDoc = InStr(1, Chemin, "/Documents/", vbTextCompare)
+            lPosDoc = InStr(1, Chemin, "/Documents/")
             ' Le répertoire local est récupéré à partir du 2ème /Documents
             Repertoire = Mid$(Chemin, lPosDoc, Len(Chemin) - lPosDoc + 1)
             ConvertirUrlSharePoint = Environ("OneDrive") & Replace$(Repertoire, "/", "\")
@@ -1172,7 +1201,6 @@ Private Sub Class_Initialize()
     pStatutFichier = UNDEFINED_FILE_STATUS
     pNbreEnregLus = 0
     pNbreEnregEcrits = 0
-    pNbreOctectsLus = 0
     pNbreOctectsEcrits = 0
     
 End Sub
